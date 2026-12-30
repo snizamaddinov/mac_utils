@@ -53,6 +53,14 @@ def should_process_file(file):
     time_difference = CURRENT_TIME - last_modified_time
     return time_difference < TIME_DIFFERENCE
 
+def available_path(folder, stem, extension=''):
+    candidate = folder / f'{stem}{extension}'
+    number = 2
+    while os.path.lexists(candidate):
+        candidate = folder / f'{stem}_{number}{extension}'
+        number += 1
+    return candidate
+
 def create_folders():
     for folder in FOLDERS:
         folder_path = downloads_path / folder
@@ -95,17 +103,17 @@ for f in contents:
         if f.is_dir():
             if f.name not in FOLDERS:
                 print("Moving folder: ", f)
-                print("Will be moved to: ", os.path.join(downloads_path, OTHER_FOLDER, slug_name))
-                os.rename(f, os.path.join(downloads_path, OTHER_FOLDER, slug_name))
+                target = available_path(downloads_path / OTHER_FOLDER, slug_name)
+                print("Will be moved to: ", target)
+                os.rename(f, target)
 
 
         elif f.is_file():
             extension = f.suffix
-            slug_name = "{}{}".format(slug_name, extension)
-            destination = get_destination(extension)
+            target = available_path(downloads_path / get_destination(extension), slug_name, extension)
             print("Moving file: ", f)
-            print("Will be moved to: ", os.path.join(home_dir, destination, slug_name))
-            os.rename(f, os.path.join(downloads_path, destination, slug_name))
+            print("Will be moved to: ", target)
+            os.rename(f, target)
 
 # Always ensure the media folder's contents stay hidden in Finder, even for
 # files that were already moved on previous runs.
